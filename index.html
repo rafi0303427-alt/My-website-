@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alpha34</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--panel2:#192840;--line:#263852;--text:#edf4ff;--muted:#9aacc5;--blue:#69baff;--cyan:#71e1df;--danger:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#172c49 0,transparent 36%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1220ed;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:850;letter-spacing:2px;font-size:19px}.brand span{color:var(--blue)}.status{font-size:12px;color:var(--cyan)}
+main{max-width:850px;margin:auto;padding:16px 14px 90px}.hero{padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#172b47,#111b2d);margin-bottom:14px}
+h1{font-size:23px;margin:0 0 5px}.sub,.muted{color:var(--muted);font-size:13px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.tab,button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:11px 9px;font:inherit;cursor:pointer}.tab.active{background:#244b70;border-color:#4b91c5}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+h2{font-size:17px;margin:0 0 13px}.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0}.grow{flex:1}
+input,textarea{width:100%;background:#0c1626;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);font:inherit;margin:5px 0 10px}input[type=file]{padding:9px}textarea{resize:vertical;min-height:75px}
+button.primary{background:linear-gradient(135deg,#2779b8,#2360a0);border:0;font-weight:700}button.danger{color:#ffaaaa}.small{font-size:12px;padding:7px 10px}
+.file,.bubble,.profilebox{background:#0e192a;border:1px solid var(--line);border-radius:13px;padding:11px;margin:8px 0}.file{display:flex;align-items:center;gap:10px}.file .name{overflow-wrap:anywhere;flex:1}.bubble{max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.mine{margin-left:auto;background:#173454;border-color:#28577e}.time{font-size:10px;color:var(--muted);margin-top:5px}
+#chatlog{height:320px;overflow:auto;padding:8px;background:#0b1524;border:1px solid var(--line);border-radius:13px;margin-bottom:10px}
+.avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#29415f;display:grid;place-items:center;font-size:22px}
+.notice{border-left:3px solid #e7b95b;padding:9px 11px;background:#2a2519;color:#f4dfaa;border-radius:8px;font-size:12px;margin-top:12px}
+.hidden{display:none!important}.foot{color:var(--muted);text-align:center;font-size:11px;padding:22px}
+@media(min-width:650px){.tabs{grid-template-columns:repeat(5,1fr)}main{padding-top:22px}}
+</style>
+</head>
+<body>
+<header><div class="brand">◉ ALPHA<span>34</span></div><div class="status" id="connection">● Not connected</div></header>
+<main>
+<section class="hero"><h1>Alpha34 Storage</h1><div class="sub">ফাইল, ছবি ও মেসেজের সহজ জায়গা</div></section>
+<div class="tabs">
+<button class="tab active" data-page="home">হোম</button><button class="tab" data-page="files">ফাইল</button><button class="tab" data-page="chat">চ্যাট</button><button class="tab" data-page="profile">প্রোফাইল</button><button class="tab" data-page="settings">সেটিংস</button>
+</div>
+<section id="home" class="page">
+<div class="panel"><h2>স্বাগতম</h2><div class="sub">Telegram গ্রুপে পাঠানো ফাইল এখানে আপলোড করতে পারবে।</div><div class="row" style="margin-top:14px"><button class="primary grow" onclick="showPage('files')">＋ ফাইল আপলোড</button><button class="grow" onclick="showPage('chat')">মেসেজ</button></div></div>
+<div class="panel"><h2>সাম্প্রতিক কার্যক্রম</h2><div id="recent" class="sub">এখনো কোনো ফাইল বা মেসেজ নেই।</div></div>
+<div class="notice">প্রথমে সেটিংসে Bot Token ও Group ID বসিয়ে Connect চাপো। এই ডেমোতে তথ্য এই ব্রাউজারেই থাকে।</div>
+</section>
+<section id="files" class="page hidden">
+<div class="panel"><h2>ফাইল আপলোড</h2><label class="sub">PDF, ছবি বা অন্য ফাইল</label><input id="upload" type="file"><button class="primary" id="uploadBtn" style="width:100%">Telegram গ্রুপে আপলোড</button><p class="sub" id="uploadState">ফাইল পাঠানোর আগে সেটিংসে সংযোগ করো।</p></div>
+<div class="panel"><h2>এই ব্রাউজারের ফাইল তালিকা</h2><div class="sub">এই তালিকা স্থানীয়ভাবে সংরক্ষিত; Telegram-এর পুরোনো সব ফাইল নিজে থেকে তালিকায় আসবে না।</div><div id="fileList"></div></div>
+</section>
+<section id="chat" class="page hidden">
+<div class="panel"><h2>গ্রুপ চ্যাট</h2><div class="sub">নতুন মেসেজ পাঠানো যাবে। এই পেজ খোলা থাকা অবস্থায় নতুন আপডেট আনার চেষ্টা করবে।</div><div id="chatlog"></div><textarea id="message" placeholder="মেসেজ লিখো..."></textarea><button class="primary" id="sendBtn" style="width:100%">মেসেজ পাঠাও</button><p class="sub" id="chatState"></p></div>
+</section>
+<section id="profile" class="page hidden">
+<div class="panel"><h2>প্রোফাইল</h2><div class="row"><img id="avatar" class="avatar" alt="Profile photo"><div class="grow"><input id="displayName" placeholder="তোমার নাম"><label class="sub">প্রোফাইল ছবি</label><input id="avatarFile" type="file" accept="image/*"></div></div><button class="primary" id="saveProfile" style="width:100%">প্রোফাইল সেভ</button><p class="sub">প্রোফাইলটি শুধু এই ব্রাউজারে সেভ হয়; অন্য সদস্যদের কাছে সিঙ্ক হয় না।</p></div>
+</section>
+<section id="settings" class="page hidden">
+<div class="panel"><h2>Telegram সংযোগ</h2><label class="sub">Bot Token</label><input id="token" type="password" placeholder="123456:ABC..."><label class="sub">Group Chat ID</label><input id="chatid" placeholder="-100..."><button class="primary" id="connect" style="width:100%">Connect ও পরীক্ষা</button><p id="connectionState" class="sub"></p><div class="notice">সতর্কতা: Token এই পেজের JavaScript-এ ব্যবহার হয়। অন্য কাউকে এই পেজ/Token দিলে সে বট নিয়ন্ত্রণ করতে পারে। Telegram-এর CORS নীতি বা হোস্টিংয়ের কারণে সরাসরি ব্রাউজার সংযোগ ব্লকও হতে পারে।</div></div>
+</section>
+<div class="foot">ALPHA34 · HTML / CSS / JavaScript</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let token=localStorage.getItem('a34_token')||'', chatid=localStorage.getItem('a34_chatid')||'', offset=Number(localStorage.getItem('a34_offset')||0), files=JSON.parse(localStorage.getItem('a34_files')||'[]'), messages=JSON.parse(localStorage.getItem('a34_messages')||'[]'), poller=null;
+$('token').value=token;$('chatid').value=chatid;
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(p).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='chat')renderChat();if(p==='files')renderFiles()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+function api(method){return `https://api.telegram.org/bot${token}/${method}`}
+function setStatus(s,ok=false){$('connection').textContent=(ok?'● ':'● ')+s;$('connection').style.color=ok?'#71e1df':'#ffaaaa'}
+async function connect(){token=$('token').value.trim();chatid=$('chatid').value.trim();if(!token||!chatid){$('connectionState').textContent='Token ও Group ID দুটোই দাও।';return}try{let r=await fetch(api('getMe'));let j=await r.json();if(!j.ok)throw Error(j.description||'Token error');localStorage.setItem('a34_token',token);localStorage.setItem('a34_chatid',chatid);$('connectionState').textContent='সংযোগ সফল: @'+j.result.username;setStatus('Connected',true);startPolling()}catch(e){$('connectionState').textContent='সংযোগ হয়নি: '+e.message+' (CORS ব্লকও হতে পারে)';setStatus('Connection failed')}}
+$('connect').onclick=connect;
+async function uploadFile(){let f=$('upload').files[0];if(!f){$('uploadState').textContent='আগে একটি ফাইল বেছে নাও।';return}if(!token||!chatid){$('uploadState').textContent='আগে Settings থেকে Connect করো।';return}if(f.size>50*1024*1024){$('uploadState').textContent='Bot API-তে এই পদ্ধতিতে ৫০ MB-এর বেশি ফাইল পাঠানো যাবে না।';return}
+let photo=f.type.startsWith('image/');let method=photo?'sendPhoto':'sendDocument';let form=new FormData();form.append('chat_id',chatid);form.append(photo?'photo':'document',f,f.name);$('uploadState').textContent='আপলোড হচ্ছে...';
+try{let r=await fetch(api(method),{method:'POST',body:form});let j=await r.json();if(!j.ok)throw Error(j.description);let item={name:f.name,size:f.size,date:new Date().toLocaleString(),type:photo?'ছবি':'ফাইল'};files.unshift(item);localStorage.setItem('a34_files',JSON.stringify(files));renderFiles();$('uploadState').textContent='Telegram গ্রুপে পাঠানো হয়েছে।';$('upload').value='';}catch(e){$('uploadState').textContent='আপলোড ব্যর্থ: '+e.message+'। CORS নীতির কারণে সরাসরি ব্রাউজার অনুরোধ আটকে যেতে পারে।'}}
+$('uploadBtn').onclick=uploadFile;
+function renderFiles(){$('fileList').innerHTML=files.length?'':'<p class="sub">এখনো কোনো ফাইল নেই।</p>';files.forEach(f=>{let d=document.createElement('div');d.className='file';let ic=document.createElement('span');ic.textContent=f.type==='ছবি'?'🖼️':'📄';let n=document.createElement('div');n.className='name';n.textContent=f.name;let s=document.createElement('span');s.className='sub';s.textContent=(f.size/1048576).toFixed(1)+' MB';d.append(ic,n,s);$('fileList').append(d)})}
+function renderChat(){$('chatlog').innerHTML='';messages.forEach(m=>{let d=document.createElement('div');d.className='bubble'+(m.mine?' mine':'');let t=document.createElement('div');t.textContent=m.text;let tm=document.createElement('div');tm.className='time';tm.textContent=m.name+' · '+m.time;d.append(t,tm);$('chatlog').append(d)});$('chatlog').scrollTop=$('chatlog').scrollHeight}
+async function sendMessage(){let text=$('message').value.trim();if(!text)return;if(!token||!chatid){$('chatState').textContent='আগে Settings থেকে Connect করো।';return}try{let r=await fetch(api('sendMessage'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:chatid,text})});let j=await r.json();if(!j.ok)throw Error(j.description);messages.push({text,name:localStorage.getItem('a34_name')||'You',time:new Date().toLocaleTimeString(),mine:true});localStorage.setItem('a34_messages',JSON.stringify(messages));$('message').value='';renderChat();$('chatState').textContent='পাঠানো হয়েছে।'}catch(e){$('chatState').textContent='পাঠানো যায়নি: '+e.message+'। CORS ব্লক হতে পারে।'}}
+$('sendBtn').onclick=sendMessage;
+async function poll(){if(!token)return;try{let r=await fetch(api('getUpdates')+'?offset='+(offset+1)+'&timeout=0');let j=await r.json();if(!j.ok)return;j.result.forEach(u=>{offset=Math.max(offset,u.update_id);let m=u.message;if(m&&m.chat&&String(m.chat.id)===chatid&&m.text){messages.push({text:m.text,name:m.from?.first_name||'Member',time:new Date((m.date||0)*1000).toLocaleTimeString(),mine:false});}});localStorage.setItem('a34_offset',offset);localStorage.setItem('a34_messages',JSON.stringify(messages));renderChat()}catch(e){$('chatState').textContent='মেসেজ আনতে সমস্যা: '+e.message}}
+function startPolling(){if(poller)clearInterval(poller);poll();poller=setInterval(poll,5000)}
+$('saveProfile').onclick=()=>{localStorage.setItem('a34_name',$('displayName').value.trim());$('profileSaved')?.remove();let p=document.createElement('p');p.id='profileSaved';p.className='sub';p.textContent='এই ব্রাউজারে সেভ হয়েছে।';$('saveProfile').after(p)};
+$('displayName').value=localStorage.getItem('a34_name')||'';
+$('avatarFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{let im=new Image();im.onload=()=>{let c=document.createElement('canvas'),max=320,scale=Math.min(1,max/Math.max(im.width,im.height));c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let u=c.toDataURL('image/jpeg',.78);localStorage.setItem('a34_avatar',u);$('avatar').src=u};im.src=rd.result};rd.readAsDataURL(f)};
+$('avatar').src=localStorage.getItem('a34_avatar')||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="100%" height="100%" fill="#29415f"/><text x="50%" y="58%" font-size="25" text-anchor="middle" fill="white">◉</text></svg>');
+$('recent').textContent=files.length?files[0].name:'এখনো কোনো ফাইল বা মেসেজ নেই।';renderFiles();if(token&&chatid){setStatus('Saved settings');}
+</script>
+</body>
+</html>

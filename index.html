@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Alpha34 · সুরক্ষিত স্টাডি পোর্টাল</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root {
+  --bg: #e0e5ec;
+  --shadow-light: #ffffff;
+  --shadow-dark: #a3b1c6;
+  --text: #2d3748;
+  --text-muted: #64748b;
+  --accent: #4f46e5;
+  --accent-glow: rgba(79, 70, 229, 0.35);
+  --danger: #e11d48;
+  --nm-out: 8px 8px 16px var(--shadow-dark), -8px -8px 16px var(--shadow-light);
+  --nm-out-sm: 4px 4px 9px var(--shadow-dark), -4px -4px 9px var(--shadow-light);
+  --nm-in: inset 6px 6px 12px var(--shadow-dark), inset -6px -6px 12px var(--shadow-light);
+  --nm-in-sm: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input, textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.5;
+}
+
+@media print {
+  html, body { display: none !important; }
+}
+
+.nm-card {
+  background: var(--bg);
+  border-radius: 24px;
+  box-shadow: var(--nm-out);
+  padding: 22px;
+  margin-bottom: 20px;
+}
+
+.nm-btn {
+  background: var(--bg);
+  color: var(--text);
+  border: none;
+  border-radius: 14px;
+  padding: 11px 18px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: var(--nm-out-sm);
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.nm-btn:hover { color: var(--accent); }
+.nm-btn:active {
+  box-shadow: var(--nm-in-sm);
+  color: var(--accent);
+  transform: scale(0.98);
+}
+
+.nm-btn.primary { color: var(--accent); }
+.nm-btn.danger { color: var(--danger); }
+
+.nm-input {
+  width: 100%;
+  background: var(--bg);
+  border: none;
+  border-radius: 14px;
+  padding: 13px 16px;
+  color: var(--text);
+  font-size: 15px;
+  box-shadow: var(--nm-in-sm);
+  outline: none;
+}
+
+.nm-input:focus {
+  box-shadow: var(--nm-in-sm), 0 0 0 2px var(--accent-glow);
+}
+
+/* Header */
+.topbar {
+  position: sticky;
+  top: 12px;
+  z-index: 40;
+  max-width: 1050px;
+  margin: 12px auto;
+  padding: 12px 20px;
+  border-radius: 22px;
+  background: var(--bg);
+  box-shadow: var(--nm-out);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.brand {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--accent);
+  letter-spacing: 0.5px;
+  text-shadow: 2px 2px 4px var(--shadow-dark), -2px -2px 4px var(--shadow-light);
+}
+
+.tool-dock {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.container {
+  max-width: 1050px;
+  margin: 20px auto;
+  padding: 0 16px 60px;
+}
+
+/* Drive Explorer */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.crumb-item {
+  cursor: pointer;
+  color: var(--accent);
+  padding: 6px 12px;
+  border-radius: 10px;
+  box-shadow: var(--nm-out-sm);
+}
+
+.crumb-item:active { box-shadow: var(--nm-in-sm); }
+
+.grid-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.file-item {
+  background: var(--bg);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: var(--nm-out-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: transform 0.12s ease;
+}
+
+.file-item:active {
+  box-shadow: var(--nm-in-sm);
+  transform: scale(0.98);
+}
+
+.file-icon {
+  font-size: 28px;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  box-shadow: var(--nm-in-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.file-name {
+  font-weight: 700;
+  font-size: 14px;
+  word-break: break-word;
+}
+
+/* Secure PDF Viewer */
+#pdfViewerWrap {
+  display: none;
+  position: relative;
+}
+
+.viewer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.wm-banner {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 6px;
+  border-radius: 10px;
+  box-shadow: var(--nm-in-sm);
+  margin-bottom: 14px;
+  letter-spacing: 0.4px;
+}
+
+#pdfPages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  position: relative;
+}
+
+.page-holder {
+  width: 100%;
+  max-width: 820px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: var(--nm-out);
+  overflow: hidden;
+  position: relative;
+  min-height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.page-holder canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+
+.canvas-wm {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 800;
+  color: rgba(79, 70, 229, 0.08);
+  transform: rotate(-28deg);
+  white-space: nowrap;
+}
+
+/* Safe Drive Frame Fallback */
+.drive-shield-box {
+  position: relative;
+  width: 100%;
+  height: 78vh;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--nm-in);
+  background: #fff;
+}
+
+.drive-shield-box iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.drive-top-blocker {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 90px;
+  height: 70px;
+  z-index: 10;
+  background: transparent;
+}
+
+/* Floating Modals */
+.modal-win {
+  display: none;
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  max-height: 82vh;
+  z-index: 60;
+  background: var(--bg);
+  border-radius: 26px;
+  box-shadow: 12px 12px 24px var(--shadow-dark), -12px -12px 24px var(--shadow-light);
+  padding: 18px;
+  flex-direction: column;
+}
+
+.modal-win.open { display: flex; }
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(163, 177, 198, 0.35);
+  font-weight: 800;
+  color: var(--accent);
+}
+
+/* Scientific Calculator */
+.calc-screen {
+  width: 100%;
+  min-height: 74px;
+  border-radius: 16px;
+  box-shadow: var(--nm-in);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  word-break: break-all;
+}
+
+.calc-expr { font-size: 13px; color: var(--text-muted); min-height: 18px; }
+.calc-res { font-size: 24px; font-weight: 800; color: var(--text); }
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.c-btn {
+  padding: 11px 4px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 12px;
+  border: none;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: var(--nm-out-sm);
+  cursor: pointer;
+  transition: all 0.1s;
+}
+
+.c-btn:active { box-shadow: var(--nm-in-sm); transform: scale(0.95); }
+.c-btn.fn { color: var(--accent); font-size: 12px; }
+.c-btn.op { color: #0284c7; }
+.c-btn.eq { background: var(--accent); color: #fff; box-shadow: 4px 4px 10px var(--shadow-dark); }
+.c-btn.clr { color: var(--danger); }
+
+/* Study Timer */
+.timer-ring {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  margin: 10px auto 16px;
+  box-shadow: var(--nm-out), inset 4px 4px 10px var(--shadow-dark), inset -4px -4px 10px var(--shadow-light);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.timer-digits { font-size: 34px; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
+.timer-mode-lbl { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+.timer-presets { display: flex; justify-content: center; gap: 8px; margin-bottom: 14px; }
+
+/* Gemini AI Panel */
+#aiModal { width: 420px; height: 540px; }
+
+.ai-chat-box {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  border-radius: 16px;
+  box-shadow: var(--nm-in);
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.ai-msg {
+  padding: 10px 14px;
+  border-radius: 16px;
+  max-width: 88%;
+  line-height: 1.55;
+  word-wrap: break-word;
+}
+
+.ai-msg.user { align-self: flex-end; background: var(--accent); color: #fff; box-shadow: var(--nm-out-sm); }
+.ai-msg.bot { align-self: flex-start; background: var(--bg); color: var(--text); box-shadow: var(--nm-out-sm); }
+.ai-input-row { display: flex; gap: 8px; align-items: center; }
+
+/* Anti-Screenshot Blackout Shield */
+#blackoutShield {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #090d16;
+  color: #f8fafc;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+#blackoutShield.active { display: flex; }
+#blackoutShield h2 { font-size: 26px; color: #fb7185; margin-bottom: 10px; }
+
+.badge-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: var(--nm-in-sm);
+  color: var(--accent);
+}
+</style>
+</head>
+<body>
+
+<!-- Anti-Screenshot Shield -->
+<div id="blackoutShield">
+  <div style="font-size:48px;margin-bottom:12px;">🔒</div>
+  <h2>সুরক্ষিত কন্টেন্ট ব্লক করা হয়েছে</h2>
+  <p style="max-width:400px;color:#cbd5e1;font-size:15px;">স্ক্রিনশট, স্ক্রিন রেকর্ডিং বা অন্য ট্যাবে যাওয়ার কারণে স্ক্রিন কালো করা হয়েছে।</p>
+</div>
+
+<!-- Main App (Opens Directly Without Login) -->
+<div id="appMain">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="brand">Alpha34</span>
+      <span class="badge-pill">🔒 সুরক্ষিত রিডার</span>
+    </div>
+    <div class="tool-dock">
+      <button class="nm-btn" onclick="toggleModal('calcModal')">🧮 ক্যালকুলেটর</button>
+      <button class="nm-btn" onclick="toggleModal('timerModal')">⏱️ টাইমার</button>
+      <button class="nm-btn primary" onclick="toggleModal('aiModal')">✨ Gemini AI</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Drive Folder Browser -->
+    <section id="driveBrowser" class="nm-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <h2 style="font-size:20px;">📁 স্টাডি লাইব্রেরি</h2>
+        <button class="nm-btn" onclick="refreshFolder()">🔄 রিফ্রেশ</button>
+      </div>
+      <div id="breadcrumbs" class="breadcrumb"></div>
+      <div id="driveStatus" style="color:var(--text-muted);font-size:14px;margin-bottom:12px;">লোড হচ্ছে...</div>
+      <div id="driveGrid" class="grid-list"></div>
+    </section>
+
+    <!-- Secure PDF Viewer -->
+    <section id="pdfViewerWrap" class="nm-card">
+      <div class="viewer-header">
+        <h2 id="pdfDocTitle" style="font-size:18px;">ডকুমেন্ট</h2>
+        <div id="zoomControls" style="display:flex;gap:8px;align-items:center;">
+          <button class="nm-btn" onclick="changeZoom(-0.25)">➖</button>
+          <span id="zoomLabel" class="badge-pill">100%</span>
+          <button class="nm-btn" onclick="changeZoom(0.25)">➕</button>
+          <button class="nm-btn danger" onclick="closeViewer()">✕ বন্ধ করুন</button>
+        </div>
+      </div>
+      <div id="wmBanner" class="wm-banner"></div>
+      <div id="pdfLoadMsg" style="text-align:center;color:var(--text-muted);padding:12px;"></div>
+      <div id="pdfPages"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Scientific Calculator Modal -->
+<div id="calcModal" class="modal-win">
+  <div class="modal-head">
+    <span>🧮 সায়েন্টিফিক ক্যালকুলেটর</span>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button id="degBtn" class="nm-btn" style="padding:4px 10px;font-size:12px;" onclick="toggleDeg()">DEG</button>
+      <button class="nm-btn" style="padding:4px 10px;" onclick="toggleModal('calcModal')">✕</button>
+    </div>
+  </div>
+  <div class="calc-screen">
+    <div id="calcExpr" class="calc-expr"></div>
+    <div id="calcRes" class="calc-res">0</div>
+  </div>
+  <div class="calc-grid">
+    <button class="c-btn fn" onclick="calcFn('sin(')">sin</button>
+    <button class="c-btn fn" onclick="calcFn('cos(')">cos</button>
+    <button class="c-btn fn" onclick="calcFn('tan(')">tan</button>
+    <button class="c-btn fn" onclick="calcFn('log(')">log</button>
+    <button class="c-btn fn" onclick="calcFn('ln(')">ln</button>
+
+    <button class="c-btn fn" onclick="calcFn('asin(')">sin⁻¹</button>
+    <button class="c-btn fn" onclick="calcFn('acos(')">cos⁻¹</button>
+    <button class="c-btn fn" onclick="calcFn('atan(')">tan⁻¹</button>
+    <button class="c-btn fn" onclick="calcFn('√(')">√</button>
+    <button class="c-btn fn" onclick="calcAdd('^')">xʸ</button>
+
+    <button class="c-btn fn" onclick="calcAdd('(')">(</button>
+    <button class="c-btn fn" onclick="calcAdd(')')">)</button>
+    <button class="c-btn fn" onclick="calcAdd('π')">π</button>
+    <button class="c-btn fn" onclick="calcAdd('e')">e</button>
+    <button class="c-btn fn" onclick="calcAdd('!')">n!</button>
+
+    <button class="c-btn" onclick="calcAdd('7')">7</button>
+    <button class="c-btn" onclick="calcAdd('8')">8</button>
+    <button class="c-btn" onclick="calcAdd('9')">9</button>
+    <button class="c-btn clr" onclick="calcDel()">DEL</button>
+    <button class="c-btn clr" onclick="calcClear()">AC</button>
+
+    <button class="c-btn" onclick="calcAdd('4')">4</button>
+    <button class="c-btn" onclick="calcAdd('5')">5</button>
+    <button class="c-btn" onclick="calcAdd('6')">6</button>
+    <button class="c-btn op" onclick="calcAdd('×')">×</button>
+    <button class="c-btn op" onclick="calcAdd('÷')">÷</button>
+
+    <button class="c-btn" onclick="calcAdd('1')">1</button>
+    <button class="c-btn" onclick="calcAdd('2')">2</button>
+    <button class="c-btn" onclick="calcAdd('3')">3</button>
+    <button class="c-btn op" onclick="calcAdd('+')">+</button>
+    <button class="c-btn op" onclick="calcAdd('-')">−</button>
+
+    <button class="c-btn" onclick="calcAdd('0')">0</button>
+    <button class="c-btn" onclick="calcAdd('.')">.</button>
+    <button class="c-btn fn" onclick="calcAdd('×10^')">EXP</button>
+    <button class="c-btn fn" onclick="calcAns()">ANS</button>
+    <button class="c-btn eq" onclick="calcEval()">=</button>
+  </div>
+</div>
+
+<!-- Study Timer Modal -->
+<div id="timerModal" class="modal-win">
+  <div class="modal-head">
+    <span>⏱️ স্টাডি টাইমার</span>
+    <button class="nm-btn" style="padding:4px 10px;" onclick="toggleModal('timerModal')">✕</button>
+  </div>
+  <div class="timer-presets">
+    <button class="nm-btn" style="padding:6px 12px;font-size:12px;" onclick="setTimerPreset(25)">২৫ মি. পোমোডোরো</button>
+    <button class="nm-btn" style="padding:6px 12px;font-size:12px;" onclick="setTimerPreset(50)">৫০ মি. স্টাডি</button>
+    <button class="nm-btn" style="padding:6px 12px;font-size:12px;" onclick="setStopwatch()">স্টপওয়াচ</button>
+  </div>
+  <div class="timer-ring">
+    <div id="timerDigits" class="timer-digits">25:00</div>
+    <div id="timerModeLbl" class="timer-mode-lbl">কাউন্টডাউন</div>
+  </div>
+  <div style="display:flex;justify-content:center;gap:10px;">
+    <button id="timerStartBtn" class="nm-btn primary" onclick="toggleTimer()">▶ শুরু</button>
+    <button class="nm-btn" onclick="resetTimer()">↺ রিসেট</button>
+  </div>
+</div>
+
+<!-- Gemini AI Assistant Modal -->
+<div id="aiModal" class="modal-win">
+  <div class="modal-head">
+    <span>✨ Gemini AI সহায়ক</span>
+    <div style="display:flex;gap:6px;">
+      <button class="nm-btn" style="padding:4px 10px;font-size:12px;" onclick="clearAiChat()">🗑️</button>
+      <button class="nm-btn" style="padding:4px 10px;" onclick="toggleModal('aiModal')">✕</button>
+    </div>
+  </div>
+  <div id="aiChatBox" class="ai-chat-box">
+    <div class="ai-msg bot">হ্যালো! পড়াশোনার যেকোনো প্রশ্ন বা গণিত সমাধানের জন্য আমাকে জিজ্ঞেস করো। ছবি যুক্ত করেও প্রশ্ন করতে পারো।</div>
+  </div>
+  <div id="aiImgPreview" style="display:none;margin-bottom:8px;font-size:12px;color:var(--accent);font-weight:700;"></div>
+  <div class="ai-input-row">
+    <input type="file" id="aiImgInput" accept="image/*" style="display:none;" onchange="handleAiImage(this)">
+    <button class="nm-btn" style="padding:10px 12px;" onclick="document.getElementById('aiImgInput').click()" title="ছবি যোগ করো">📷</button>
+    <input id="aiPrompt" class="nm-input" placeholder="প্রশ্ন লেখো..." onkeydown="if(event.key==='Enter')sendAi()">
+    <button id="aiSendBtn" class="nm-btn primary" onclick="sendAi()">➤</button>
+  </div>
+</div>
+
+<script>
+// ==================== CONFIGURATION ====================
+const ROOT_FOLDER_ID = "1Qkh57MdouTLZy-6dt1KGO6zMOXRPlOB8";
+const GEMINI_API_KEY = "AQ.Ab8RN6Jc8II_oGxx2VNXDzhW6JdwxbI-XijwlgfQynBaw1rqZw";
+const GEMINI_MODEL = "gemini-2.5-flash";
+
+// ==================== STATE ====================
+let folderStack = [{ id: ROOT_FOLDER_ID, name: "মূল ফোল্ডার" }];
+let currentPdfDoc = null;
+let currentZoom = 1.0;
+let aiAttachedImage = null;
+let aiHistory = [];
+
+// ==================== ANTI-SCREENSHOT & PROTECTION ====================
+(function initProtection() {
+  const shield = document.getElementById("blackoutShield");
+  let lockUntil = 0;
+
+  function updateShield() {
+    const hide = document.hidden || !document.hasFocus() || Date.now() < lockUntil;
+    shield.classList.toggle("active", hide);
+  }
+
+  function triggerLock(ms) {
+    lockUntil = Date.now() + ms;
+    updateShield();
+    try { if (navigator.clipboard) navigator.clipboard.writeText(""); } catch (e) {}
+    setTimeout(updateShield, ms + 50);
+  }
+
+  window.addEventListener("blur", updateShield);
+  window.addEventListener("focus", updateShield);
+  document.addEventListener("visibilitychange", updateShield);
+  window.addEventListener("beforeprint", () => triggerLock(4000));
+
+  document.addEventListener("contextmenu", e => e.preventDefault(), true);
+  ["copy", "cut", "dragstart", "selectstart"].forEach(ev => {
+    document.addEventListener(ev, e => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+      e.preventDefault();
+    }, true);
+  });
+
+  document.addEventListener("keydown", e => {
+    const k = (e.key || "").toLowerCase();
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (
+      e.key === "PrintScreen" ||
+      e.key === "F12" ||
+      (ctrl && ["s", "p", "u", "c"].includes(k)) ||
+      (ctrl && e.shiftKey && ["i", "j", "c", "s", "r", "5"].includes(k)) ||
+      (ctrl && e.altKey && k === "r")
+    ) {
+      e.preventDefault();
+      triggerLock(3000);
+    }
+  }, true);
+
+  document.addEventListener("keyup", e => {
+    if (e.key === "PrintScreen") triggerLock(3000);
+  }, true);
+
+  setInterval(updateShield, 350);
+})();
+
+window.addEventListener("DOMContentLoaded", () => {
+  loadDriveFolder(ROOT_FOLDER_ID);
+});
+
+// ==================== GOOGLE DRIVE FOLDER READER ====================
+function renderBreadcrumbs() {
+  const box = document.getElementById("breadcrumbs");
+  box.innerHTML = "";
+  folderStack.forEach((item, idx) => {
+    const sp = document.createElement("span");
+    sp.className = "crumb-item";
+    sp.textContent = idx === 0 ? "🏠 " + item.name : item.name;
+    sp.onclick = () => {
+      folderStack = folderStack.slice(0, idx + 1);
+      loadDriveFolder(item.id);
+    };
+    box.appendChild(sp);
+    if (idx < folderStack.length - 1) {
+      const sep = document.createElement("span");
+      sep.textContent = "›";
+      sep.style.color = "var(--text-muted)";
+      box.appendChild(sep);
+    }
+  });
+}
+
+async function fetchFolderItems(folderId) {
+  const embedUrl = `https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(folderId)}#list`;
+  const proxies = [
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(embedUrl)}`,
+    `https://corsproxy.io/?${encodeURIComponent(embedUrl)}`
+  ];
+
+  let html = "";
+  for (const proxy of proxies) {
+    try {
+      const res = await fetch(proxy);
+      if (res.ok) {
+        html = await res.text();
+        if (html && html.includes("flip-entry")) break;
+      }
+    } catch (e) {}
+  }
+
+  if (!html) throw new Error("ফোল্ডারটি লোড করা যায়নি। নিশ্চিত করুন ড্রাইভ ফোল্ডারটি 'Anyone with the link' করা আছে।");
+
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const entries = doc.querySelectorAll(".flip-entry");
+  const items = [];
+
+  entries.forEach(entry => {
+    const rawId = entry.id || "";
+    const id = rawId.replace(/^entry-/, "");
+    const titleEl = entry.querySelector(".flip-entry-title");
+    const linkEl = entry.querySelector("a");
+    const name = titleEl ? titleEl.textContent.trim() : "Untitled";
+    const href = linkEl ? (linkEl.getAttribute("href") || "") : "";
+    const isFolder = href.includes("/folders/") || href.includes("embeddedfolderview");
+    if (id) {
+      items.push({ id, name, isFolder });
+    }
+  });
+
+  return items;
+}
+
+async function loadDriveFolder(folderId) {
+  renderBreadcrumbs();
+  const status = document.getElementById("driveStatus");
+  const grid = document.getElementById("driveGrid");
+  status.style.display = "block";
+  status.textContent = "ফোল্ডার লোড হচ্ছে...";
+  grid.innerHTML = "";
+
+  try {
+    const items = await fetchFolderItems(folderId);
+    status.style.display = items.length ? "none" : "block";
+    if (!items.length) {
+      status.textContent = "এই ফোল্ডারে কোনো ফাইল বা সাবফোল্ডার পাওয়া যায়নি।";
+      return;
+    }
+
+    items.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "file-item";
+      card.innerHTML = `<div class="file-icon">${item.isFolder ? "📁" : "📄"}</div><div class="file-name"></div>`;
+      card.querySelector(".file-name").textContent = item.name;
+      card.onclick = () => {
+        if (item.isFolder) {
+          folderStack.push({ id: item.id, name: item.name });
+          loadDriveFolder(item.id);
+        } else {
+          openSecurePdf(item.id, item.name);
+        }
+      };
+      grid.appendChild(card);
+    });
+  } catch (err) {
+    status.style.display = "block";
+    status.innerHTML = `${err.message} <button class="nm-btn primary" style="padding:6px 12px;font-size:12px;margin-left:6px;" onclick="loadDriveFolder('${folderId}')">আবার চেষ্টা করুন</button>`;
+  }
+}
+
+function refreshFolder() {
+  const cur = folderStack[folderStack.length - 1];
+  if (cur) loadDriveFolder(cur.id);
+}
+
+// ==================== SECURE PDF VIEWER (NO DOWNLOAD / NO LINK COPY) ====================
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+async function openSecurePdf(fileId, title) {
+  document.getElementById("driveBrowser").style.display = "none";
+  const wrap = document.getElementById("pdfViewerWrap");
+  wrap.style.display = "block";
+  document.getElementById("pdfDocTitle").textContent = "📄 " + title;
+  document.getElementById("wmBanner").textContent = `🔒 সুরক্ষিত ভিউ · Alpha34 · ডাউনলোড ও লিংক কপি নিষিদ্ধ`;
+  const msg = document.getElementById("pdfLoadMsg");
+  const pagesBox = document.getElementById("pdfPages");
+  const zoomCtrl = document.getElementById("zoomControls");
+  pagesBox.innerHTML = "";
+  msg.style.display = "block";
+  msg.textContent = "PDF নিরাপদ ক্যানভাসে লোড হচ্ছে...";
+
+  const directDownloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
+  const proxies = [
+    `https://corsproxy.io/?${encodeURIComponent(directDownloadUrl)}`,
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(directDownloadUrl)}`
+  ];
+
+  let arrayBuffer = null;
+  for (const pUrl of proxies) {
+    try {
+      const res = await fetch(pUrl);
+      if (res.ok) {
+        const buf = await res.arrayBuffer();
+        const header = new Uint8Array(buf.slice(0, 5));
+        const magic = String.fromCharCode(...header);
+        if (magic.startsWith("%PDF")) {
+          arrayBuffer = buf;
+          break;
+        }
+      }
+    } catch (e) {}
+  }
+
+  if (arrayBuffer) {
+    try {
+      zoomCtrl.style.display = "flex";
+      const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer, disableAutoFetch: true, isEvalSupported: false });
+      currentPdfDoc = await loadingTask.promise;
+      currentZoom = 1.0;
+      document.getElementById("zoomLabel").textContent = "100%";
+      msg.style.display = "none";
+      renderAllPages();
+      return;
+    } catch (e) {}
+  }
+
+  // Fallback to shielded Google Drive preview
+  msg.style.display = "none";
+  pagesBox.innerHTML = `
+    <div class="drive-shield-box">
+      <div class="drive-top-blocker" title="সুরক্ষিত"></div>
+      <iframe src="https://drive.google.com/file/d/${encodeURIComponent(fileId)}/preview" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>
+    </div>
+  `;
+}
+
+async function renderAllPages() {
+  if (!currentPdfDoc) return;
+  const pagesBox = document.getElementById("pdfPages");
+  pagesBox.innerHTML = "";
+  const total = currentPdfDoc.numPages;
+
+  for (let i = 1; i <= total; i++) {
+    const holder = document.createElement("div");
+    holder.className = "page-holder";
+    holder.textContent = `পৃষ্ঠা ${i} / ${total} লোড হচ্ছে...`;
+    pagesBox.appendChild(holder);
+
+    const page = await currentPdfDoc.getPage(i);
+    const baseViewport = page.getViewport({ scale: 1 });
+    const containerW = Math.min(pagesBox.clientWidth || 760, 820);
+    const dpr = Math.min(2.5, window.devicePixelRatio || 1.5);
+    const scale = (containerW / baseViewport.width) * dpr * currentZoom;
+    const viewport = page.getViewport({ scale });
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.floor(viewport.width);
+    canvas.height = Math.floor(viewport.height);
+    const ctx = canvas.getContext("2d", { alpha: false });
+
+    await page.render({ canvasContext: ctx, viewport }).promise;
+
+    const wm = document.createElement("div");
+    wm.className = "canvas-wm";
+    wm.textContent = `Alpha34 • Protected Content`;
+
+    holder.innerHTML = "";
+    holder.style.minHeight = "auto";
+    holder.appendChild(canvas);
+    holder.appendChild(wm);
+  }
+}
+
+function changeZoom(delta) {
+  if (!currentPdfDoc) return;
+  currentZoom = Math.min(2.0, Math.max(0.6, +(currentZoom + delta).toFixed(2)));
+  document.getElementById("zoomLabel").textContent = Math.round(currentZoom * 100) + "%";
+  renderAllPages();
+}
+
+function closeViewer() {
+  currentPdfDoc = null;
+  document.getElementById("pdfPages").innerHTML = "";
+  document.getElementById("pdfViewerWrap").style.display = "none";
+  document.getElementById("driveBrowser").style.display = "block";
+}
+
+// ==================== MODAL CONTROLLER ====================
+function toggleModal(id) {
+  const el = document.getElementById(id);
+  const wasOpen = el.classList.contains("open");
+  document.querySelectorAll(".modal-win").forEach(m => m.classList.remove("open"));
+  if (!wasOpen) el.classList.add("open");
+}
+
+// ==================== SCIENTIFIC CALCULATOR ====================
+let calcStr = "";
+let lastAns = 0;
+let isDeg = true;
+
+function toggleDeg() {
+  isDeg = !isDeg;
+  document.getElementById("degBtn").textContent = isDeg ? "DEG" : "RAD";
+}
+
+function updateCalcDisplay(resText = null) {
+  document.getElementById("calcExpr").textContent = calcStr || "0";
+  if (resText !== null) document.getElementById("calcRes").textContent = resText;
+}
+
+function calcAdd(val) { calcStr += val; updateCalcDisplay(); }
+function calcFn(fn) { calcStr += fn; updateCalcDisplay(); }
+function calcDel() { calcStr = calcStr.slice(0, -1); updateCalcDisplay(); }
+function calcClear() { calcStr = ""; updateCalcDisplay("0"); }
+function calcAns() { calcStr += String(lastAns); updateCalcDisplay(); }
+
+function factorial(n) {
+  if (n < 0 || !Number.isInteger(n)) return NaN;
+  if (n > 170) return Infinity;
+  let r = 1;
+  for (let i = 2; i <= n; i++) r *= i;
+  return r;
+}
+
+function calcEval() {
+  if (!calcStr) return;
+  try {
+    let expr = calcStr
+      .replace(/×/g, "*")
+      .replace(/÷/g, "/")
+      .replace(/−/g, "-")
+      .replace(/π/g, "Math.PI")
+      .replace(/e/g, "Math.E")
+      .replace(/√\(/g, "Math.sqrt(")
+      .replace(/log\(/g, "Math.log10(")
+      .replace(/ln\(/g, "Math.log(")
+      .replace(/\^/g, "**")
+      .replace(/(\d+)!/g, "factorial($1)");
+
+    const toRad = x => isDeg ? (x * Math.PI / 180) : x;
+    const fromRad = x => isDeg ? (x * 180 / Math.PI) : x;
+
+    const sin = x => Math.sin(toRad(x));
+    const cos = x => Math.cos(toRad(x));
+    const tan = x => Math.tan(toRad(x));
+    const asin = x => fromRad(Math.asin(x));
+    const acos = x => fromRad(Math.acos(x));
+    const atan = x => fromRad(Math.atan(x));
+
+    const openP = (expr.match(/\(/g) || []).length;
+    const closeP = (expr.match(/\)/g) || []).length;
+    if (openP > closeP) expr += ")".repeat(openP - closeP);
+
+    const fn = new Function("sin", "cos", "tan", "asin", "acos", "atan", "factorial", "return (" + expr + ");");
+    const val = fn(sin, cos, tan, asin, acos, atan, factorial);
+    if (typeof val !== "number" || Number.isNaN(val)) throw new Error("Invalid");
+    lastAns = +val.toPrecision(12);
+    updateCalcDisplay(String(lastAns));
+  } catch (e) {
+    updateCalcDisplay("Syntax Error");
+  }
+}
+
+// ==================== STUDY TIMER ====================
+let timerSeconds = 25 * 60;
+let timerInitial = 25 * 60;
+let isStopwatch = false;
+let timerInterval = null;
+
+function formatTime(sec) {
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  if (h > 0) return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function renderTimer() {
+  document.getElementById("timerDigits").textContent = formatTime(timerSeconds);
+}
+
+function setTimerPreset(mins) {
+  stopTimer();
+  isStopwatch = false;
+  timerInitial = mins * 60;
+  timerSeconds = timerInitial;
+  document.getElementById("timerModeLbl").textContent = "কাউন্টডাউন";
+  renderTimer();
+}
+
+function setStopwatch() {
+  stopTimer();
+  isStopwatch = true;
+  timerSeconds = 0;
+  document.getElementById("timerModeLbl").textContent = "স্টপওয়াচ";
+  renderTimer();
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  document.getElementById("timerStartBtn").textContent = "▶ শুরু";
+}
+
+function toggleTimer() {
+  if (timerInterval) {
+    stopTimer();
+    return;
+  }
+  document.getElementById("timerStartBtn").textContent = "⏸ বিরতি";
+  timerInterval = setInterval(() => {
+    if (isStopwatch) {
+      timerSeconds++;
+      renderTimer();
+    } else {
+      if (timerSeconds > 0) {
+        timerSeconds--;
+        renderTimer();
+      } else {
+        stopTimer();
+        alert("⏰ সময় শেষ হয়েছে!");
+      }
+    }
+  }, 1000);
+}
+
+function resetTimer() {
+  stopTimer();
+  timerSeconds = isStopwatch ? 0 : timerInitial;
+  renderTimer();
+}
+
+// ==================== GEMINI AI ASSISTANT ====================
+function handleAiImage(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const maxSide = 1200;
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const dataUrl = c.toDataURL("image/jpeg", 0.85);
+      aiAttachedImage = dataUrl.split(",")[1];
+      const pv = document.getElementById("aiImgPreview");
+      pv.textContent = "📎 ছবি সংযুক্ত: " + file.name + " (পাঠানোর জন্য প্রস্তুত)";
+      pv.style.display = "block";
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+  input.value = "";
+}
+
+function clearAiChat() {
+  aiHistory = [];
+  aiAttachedImage = null;
+  document.getElementById("aiImgPreview").style.display = "none";
+  document.getElementById("aiChatBox").innerHTML = '<div class="ai-msg bot">নতুন চ্যাট শুরু হয়েছে। প্রশ্ন লেখো!</div>';
+}
+
+function appendAiMsg(role, text) {
+  const box = document.getElementById("aiChatBox");
+  const div = document.createElement("div");
+  div.className = "ai-msg " + role;
+  if (role === "bot") {
+    let safe = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    safe = safe.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/
+/g, "<br>");
+    div.innerHTML = safe;
+  } else {
+    div.textContent = text;
+  }
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+
+async function sendAi() {
+  const inp = document.getElementById("aiPrompt");
+  const btn = document.getElementById("aiSendBtn");
+  const text = inp.value.trim();
+  if (!text && !aiAttachedImage) return;
+
+  const promptText = text || "এই ছবিতে যা আছে তা পড়ে সমাধান করো বা বুঝিয়ে বলো।";
+  appendAiMsg("user", (aiAttachedImage ? "[📷 ছবি] " : "") + promptText);
+  inp.value = "";
+  btn.disabled = true;
+
+  const parts = [{ text: promptText }];
+  if (aiAttachedImage) {
+    parts.push({ inlineData: { mimeType: "image/jpeg", data: aiAttachedImage } });
+    aiAttachedImage = null;
+    document.getElementById("aiImgPreview").style.display = "none";
+  }
+
+  aiHistory.push({ role: "user", parts });
+  const loadingDiv = appendAiMsg("bot", "চিন্তা করছি...");
+
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: "তুমি Alpha34 স্টাডি অ্যাপের এআই সহায়ক। সহজ বাংলায় ধাপে ধাপে উত্তর দাও।" }]
+        },
+        contents: aiHistory.slice(-10)
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message || "API Error");
+    const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "উত্তর পাওয়া যায়নি।";
+    aiHistory.push({ role: "model", parts: [{ text: reply }] });
+    loadingDiv.remove();
+    appendAiMsg("bot", reply);
+  } catch (err) {
+    aiHistory.pop();
+    loadingDiv.textContent = "ত্রুটি: " + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
